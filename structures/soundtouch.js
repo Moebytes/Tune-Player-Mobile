@@ -687,7 +687,7 @@ class SoundTouchWorklet extends AudioWorkletProcessor {
         return [
             {name: "rate", defaultValue: 1.0, minValue: 0.25, maxValue: 4.0},
             {name: "tempo", defaultValue: 1.0, minValue: 0.25, maxValue: 4.0},
-            {name: "pitch", defaultValue: 1.0, minValue: 0.25, maxValue: 4.0}
+            {name: "pitch", defaultValue: 1.0, minValue: 0.0625, maxValue: 16}
         ]
     }
   constructor() {

@@ -686,9 +686,13 @@ const AudioPlayer: React.FunctionComponent = (props) => {
             const currentDuration = currentPlayer.buffer.duration / currentSpeed
             if (!applyState) currentPlayer.unsync()
             currentPlayer.playbackRate = currentSpeed
-            if (!applyState) currentPlayer.sync().start(0)
-            const pitchCorrect = preservesPitch ? 1 / currentSpeed : 1
-            engine.soundtouchNode.parameters.get("pitch").value = functions.semitonesToScale(pitch) * pitchCorrect
+            if (!applyState) {
+                currentPlayer.sync().start(0)
+                const pitchCorrect = preservesPitch ? 1 / currentSpeed : 1
+                engine.soundtouchNode.parameters.get("pitch").value = functions.semitonesToScale(pitch) * pitchCorrect
+                engine.staticSoundtouchNode.parameters.get("pitch").value = pitchCorrect
+                engine.staticSoundtouchNode2.parameters.get("pitch").value = pitchCorrect
+            }
             setDuration(currentDuration)
             transport.seconds = Math.min(
                 Math.max(position / oldDuration * currentDuration, 0),
@@ -707,7 +711,7 @@ const AudioPlayer: React.FunctionComponent = (props) => {
         setPreservesPitch(value !== undefined ? value : !preservesPitch)
     }
 
-    const updatePitch = async (value?: number | string, applyState?: any) => {
+    const updatePitch = async (value?: number | string) => {
         if (!engine.soundtouchNode) return
         const currentPitch = value !== undefined ? Number(value) : pitch
         if (midi) {
@@ -719,6 +723,8 @@ const AudioPlayer: React.FunctionComponent = (props) => {
         } else {
             const pitchCorrect = preservesPitch ? 1 / speed : 1
             engine.soundtouchNode.parameters.get("pitch").value = functions.semitonesToScale(currentPitch) * pitchCorrect
+            engine.staticSoundtouchNode.parameters.get("pitch").value = pitchCorrect
+            engine.staticSoundtouchNode2.parameters.get("pitch").value = pitchCorrect
         }
     }
 
@@ -846,6 +852,8 @@ const AudioPlayer: React.FunctionComponent = (props) => {
 
         engine.player.playbackRate = 1
         engine.soundtouchNode.parameters.get("pitch").value = 1
+        engine.staticSoundtouchNode.parameters.get("pitch").value = 1
+        engine.staticSoundtouchNode2.parameters.get("pitch").value = 1
         engine.lfoNode.parameters.get("lfoRate").value = 1
         engine.lfoNode.port.postMessage({lfoShape: "square"})
         engine.player.reverse = false
@@ -1153,7 +1161,6 @@ const AudioPlayer: React.FunctionComponent = (props) => {
             editCode += "-reverse"
         } 
         if (localState.pitch !== 0) {
-            updatePitch(undefined, apply)
             editCode += "-pitch"
         }
         if (localState.abloop !== false) {
@@ -1294,6 +1301,8 @@ const AudioPlayer: React.FunctionComponent = (props) => {
                 const staticSoundtouchNode2 = offlineContext.createAudioWorkletNode("soundtouch-processor") as any
                 const pitchCorrect = preservesPitch ? 1 / speed : 1
                 soundtouchNode.parameters.get("pitch").value = functions.semitonesToScale(pitch) * pitchCorrect
+                staticSoundtouchNode.parameters.get("pitch").value = pitchCorrect
+                staticSoundtouchNode2.parameters.get("pitch").value = pitchCorrect
                 
                 if (pitchLFO) {
                     // @ts-expect-error
